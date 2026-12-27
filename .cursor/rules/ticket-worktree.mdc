@@ -7,6 +7,8 @@ alwaysApply: true
 
 One GitHub issue → one sibling git worktree → one branch → one PR. Parallel agents must not share a checkout.
 
+SDLC entry point: `AGENTS.md`. Board moves: `issue-tracking` and `.cursor/skills/github-ticket-flow/SKILL.md`.
+
 ## When this applies
 
 Any turn that will edit files, commit, or open a PR.
@@ -18,11 +20,13 @@ Any turn that will edit files, commit, or open a PR.
 - Explicit `@create-pr` (stay in the current checkout)
 - User said `no ticket` or that this is a local experiment
 - The prompt already has the issue id, the current branch is `<id>` or `<id>-<slug>`, and this folder is already that worktree
+- Cloud agents: do not create a sibling `PillDue-<id>` worktree (see Cloud agents below). Still require an issue id and still move the board.
 
 ## 1. Ticket gate
 
 - Accept `12` or `#12`. Use the bare number everywhere.
-- If it is missing, do not edit. Ask in chat for the GitHub issue number. Do not use a multiple-choice picker for an unknown id.
+- If the id is missing **and the user said to start implementation**, create a GitHub issue on the PillDue board first, then continue with that number. Do not edit files before the issue exists. Follow `issue-tracking` and `.cursor/skills/github-ticket-flow/SKILL.md`.
+- If the id is missing and the user did not ask to start implementation, do not edit. Ask in chat for the GitHub issue number. Do not use a multiple-choice picker for an unknown id.
 - Follow `issue-tracking` when you create, split, or move the issue. Use `.cursor/skills/github-ticket-flow/SKILL.md` for the `gh` commands.
 
 ## 2. Read the issue
@@ -33,7 +37,13 @@ gh issue view <id> --json number,title,body,state
 
 Use the title, body, and acceptance criteria as the task. If `gh` fails, continue with the id and say that the issue body was not loaded. Do not comment on or close the issue unless the user asks.
 
-## 3. Isolate before any edit
+## 3. Move the card to In Progress
+
+When implementation starts, move the issue Status to **In Progress** on Project PillDue. Commands are in `github-ticket-flow`. Look up ids with `gh project field-list`; do not invent them.
+
+## 4. Isolate before any edit
+
+Local agents only:
 
 1. `git fetch origin`
 2. `git worktree list` — reuse a worktree whose branch is `<id>` or `<id>-*`
@@ -44,12 +54,21 @@ git worktree add -b <id> "..\PillDue-<id>" origin/main
 ```
 
 - If `<id>` or `<id>-<slug>` already exists and is not checked out elsewhere, attach that branch instead of `-b`.
-- `@create-pr` renames a bare `<id>` branch to `<id>-<slug>` before push.
+- `@create-pr` renames a bare `<id>` branch to `<id>-<slug>` before push. No `feature/` prefix.
 
 4. Call `move_agent_to_root` with the worktree’s absolute path before any file edit.
 5. Do not commit or open a PR from `main` or from another issue’s branch.
 6. Do not `git checkout main` or another issue’s branch inside a feature worktree. `main` stays in the primary folder.
 
-## 4. End of work
+## Cloud agents
 
-Run `@create-pr` from this worktree with the same issue id. That flow removes the sibling worktree and the local branch after the PR exists. The remote branch stays.
+A cloud agent runs on its own VM and branch. Local sibling worktrees do not apply the same way.
+
+- Still require an issue id (create one first if the user said to start implementation and none was given).
+- Still move Status to In Progress when implementation starts.
+- Still open a pull request to `main` with branch `<id>-<slug>`.
+- Do **not** create or `move_agent_to_root` to `PillDue-<id>`. Work in the cloud checkout.
+
+## 5. End of work
+
+Run `@create-pr` from this checkout with the same issue id. That flow opens the PR, moves the issue to **In Review**, and (for a local sibling worktree) removes the worktree and the local branch after the PR exists. The remote branch stays. Do not mark Done when the PR opens.

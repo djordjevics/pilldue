@@ -5,7 +5,9 @@ alwaysApply: true
 
 # Issue and project tracking
 
-Tracked work is a GitHub issue. Progress is **one** GitHub Project for this repo. `gh` commands are in `.cursor/skills/github-ticket-flow/SKILL.md` (GitHub CLI 2.94.0 or later).
+Tracked work is a GitHub issue. Progress is **one** GitHub Project for this repo: **PillDue**, number `3`, owner `djordjevics`. `gh` commands are in `.cursor/skills/github-ticket-flow/SKILL.md` (GitHub CLI 2.94.0 or later). SDLC entry point: `AGENTS.md`.
+
+Do not use Jira transitions. Status moves are GitHub Project Status changes.
 
 ## Units
 
@@ -18,19 +20,30 @@ Tracked work is a GitHub issue. Progress is **one** GitHub Project for this repo
 
 Ready means the title is the outcome, the body has checkable acceptance criteria, and the issue (or each sub-issue) fits in one pull request. Otherwise leave it in Backlog.
 
+## Start implementation
+
+- Require an issue id. If none is given and the user said to start implementation, create the issue on the PillDue board first, then continue.
+- Starting implementation moves that issue to **In Progress**.
+
 ## Board
 
-Status is only the project Status field: Backlog, Ready, In Progress, Done.
+Status is only the project Status field: **Backlog, Ready, In Progress, In Review, Done**.
+
+**In Review** is already a Status option on PillDue. Do not recreate it.
 
 - Work that is not Ready starts in Backlog.
 - Move to In Progress when implementation starts. Keep one or two items In Progress.
-- Do not mark Done when opening a pull request. `Closes #N` only when every acceptance criterion is met. Otherwise `Refs #N` and leave the issue open. Closing the issue moves the card to Done.
+- `@create-pr` opens the pull request and moves the issue to **In Review**. Do not mark Done when opening a pull request.
+- `Closes #N` only when every acceptance criterion is met. Otherwise `Refs #N` and leave the issue open.
+- Closing the issue or merging the finishing pull request moves the card to Done (existing project workflow).
 - Do not put the pull request on the board when the issue is already there.
 - Labels are area only (`business`, `data`, `ui`, `docs`). A milestone is a named release. Priority, when that field exists, is Now, Next, or Later.
 
+Look up Status field and option ids with `gh project field-list --owner djordjevics 3`. Do not invent ids. Snapshot ids, valid only if `field-list` still returns them: project `PVT_kwHOAPtwVc4BeVXe`, Status field `PVTSSF_lAHOAPtwVc4BeVXezhYwZRY`, Backlog `f75ad846`, Ready `6f5d2d1a`, In Progress `47fc9ee4`, In Review `7c00cfc7`, Done `98236657`.
+
 ## Project setup
 
-Do this only when the user asks and the repo has no project yet. One project. Auto-add `is:issue`. New item → Backlog. Issue closed or pull request merged → Done. Archive Done items. Leave Ready and In Progress as manual moves.
+Do this only when the user asks and the repo has no project yet. One project. Auto-add `is:issue`. New item → Backlog. Status options: Backlog, Ready, In Progress, In Review, Done. Issue closed or pull request merged → Done. Archive Done items. Leave Ready, In Progress, and In Review as manual moves (In Review is set by `@create-pr`).
 
 ## Report
 

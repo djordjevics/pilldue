@@ -4,6 +4,7 @@
 
 This repository is set up for AI-assisted development in Cursor.
 
+- **SDLC** — [AGENTS.md](../AGENTS.md) is the agent entry point: issue first, board moves, worktree or cloud branch, `@create-pr`, `@review-pr`.
 - **Rules** — `.cursor/rules/` holds persistent project guidance. `project-context.mdc` always applies. The index is `implementation-rules-index.mdc`.
 - **Skills** — `.cursor/skills/` holds task skills: `github-ticket-flow` and `review-pr` (`@review-pr`).
 
@@ -15,10 +16,12 @@ When structure or decisions change, update the relevant files under `docs/` and 
 
 ## Git workflow
 
-- Branch from `main` using the issue id as prefix: `3-sqlite-bootstrap`, `11-shortfall-query`.
+- Branch from `main` using the issue id as prefix: `3-sqlite-bootstrap`, `11-shortfall-query`. No `feature/` prefix.
 - Open a PR into `main` (do not push commits directly to `main`).
-- Prefer one issue per PR when practical.
-- Track that work on GitHub Issues and one Project. Status is Backlog, Ready, In Progress, Done. See `.cursor/rules/issue-tracking.mdc`.
+- Prefer one issue per PR when practical. One issue uses one sibling worktree (local), one branch, and one pull request.
+- Track that work on GitHub Issues and one Project (PillDue). Status is Backlog, Ready, In Progress, In Review, Done. **In Review** is already on the board. See `.cursor/rules/issue-tracking.mdc` and [AGENTS.md](../AGENTS.md).
+- Starting implementation moves the card to In Progress. `@create-pr` opens the pull request and moves the card to In Review. Closing the issue or merging the finishing pull request moves the card to Done.
+- Cloud agents work on their own VM and branch. They still need an issue id, still move the board, and still open a PR. They do not use the local `PillDue-<id>` worktree path.
 
 ## Parallel agents
 
