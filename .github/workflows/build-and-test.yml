@@ -81,20 +81,4 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            APK=$(find src/Pilldue.UI.MobileHost/bin/Release/net10.0-android -name '*-Signed.apk' | head -n 1)
-            test -n "$APK"
-            adb install -r "$APK"
-            adb shell monkey -p com.pilldue.app -c android.intent.category.LAUNCHER 1
-            sleep 20
-            pid=$(adb shell pidof com.pilldue.app | tr -d '\r')
-            echo "pid=$pid"
-            test -n "$pid"
-            adb shell dumpsys activity activities | tee /tmp/activities.txt
-            grep -F com.pilldue.app /tmp/activities.txt
-            adb logcat -d > /tmp/logcat.txt
-            if grep -E "FATAL EXCEPTION" /tmp/logcat.txt; then
-              echo "Crash detected"
-              cat /tmp/logcat.txt
-              exit 1
-            fi
+          script: bash .github/scripts/launch-android.sh
