@@ -20,11 +20,23 @@ public partial class StartupPage : ContentPage
         {
             var config = await _app.GetConfigAsync();
             UiLocalizer.Apply(config);
-            StatusLabel.Text = UiLocalizer.Get("Mobile.Ready");
+            ApplyCaptions();
         }
         catch (Exception ex)
         {
             StatusLabel.Text = UiLocalizer.Format("Mobile.StartupFailed", ex.Message);
         }
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage(_app));
+    }
+
+    private void ApplyCaptions()
+    {
+        Title = UiLocalizer.Get("Mobile.Ready");
+        StatusLabel.Text = UiLocalizer.Get("Mobile.Ready");
+        SettingsButton.Text = UiLocalizer.Get("Desktop.Settings");
     }
 }
