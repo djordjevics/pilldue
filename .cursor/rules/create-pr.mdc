@@ -1,5 +1,5 @@
 ---
-description: End of work only — @create-pr plus a GitHub issue id opens the PR and removes the worktree
+description: End of work only — @create-pr plus a GitHub issue id opens the PR, moves the card to In Review, and removes the worktree
 alwaysApply: false
 ---
 
@@ -8,6 +8,8 @@ alwaysApply: false
 Use this only when the user invokes `@create-pr` with a GitHub issue id, after implementation. Do not use it to plan or code. In a fresh chat, derive the slug from `git diff` / `git log` against `main` and the issue id.
 
 Do not run `dotnet build` or `dotnet test` unless the user asks. CI covers that. In the PR notes, say verification was left to CI. Mark a checklist item done only when you can assert it without a full test run.
+
+Do not mark the issue Done when the PR opens. After the PR exists, move Status to **In Review**.
 
 ## 1. Inputs
 
@@ -24,7 +26,7 @@ If the user gives a full branch name, use it.
 
 ## 3. Commit and update
 
-Stay on this worktree. Never `git checkout main` here.
+Stay on this worktree. Never `git checkout main` here. Cloud agents stay on their VM branch; they do not use a sibling `PillDue-<id>` worktree.
 
 1. `git fetch origin`
 2. If the branch is only `<id>`, rename it with `git branch -m <id>-<slug>`.
@@ -79,7 +81,13 @@ gh pr create --base main --head <branch> --title "#<id> - <summary>" --body-file
 
 Delete `pr-body.md` after `gh` returns the URL. If `gh` is unavailable, give the compare URL and the same markdown.
 
-## 6. Cleanup
+## 6. Move the card to In Review
+
+After the PR exists, move the issue Status to **In Review** on Project PillDue. Use `.cursor/skills/github-ticket-flow/SKILL.md`. Look up ids with `gh project field-list`; do not invent them. Current In Review option id is `7c00cfc7` if `field-list` still returns it.
+
+Do not set Done here. Closing the issue or merging the finishing pull request moves the card to Done.
+
+## 7. Cleanup
 
 After the PR exists:
 
@@ -88,4 +96,4 @@ After the PR exists:
 3. Delete the local branch if it is fully pushed (`git branch -d`). Do not delete `origin/<branch>` or `main`.
 4. Report the PR URL.
 
-Do not clean up if PR creation failed. Do not remove the primary checkout.
+Do not clean up if PR creation failed. Do not remove the primary checkout. Cloud agents skip sibling-worktree cleanup.

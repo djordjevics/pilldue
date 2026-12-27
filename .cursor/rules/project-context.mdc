@@ -7,6 +7,8 @@ alwaysApply: true
 
 Personal local medication refill tracker. .NET 10, WPF host and .NET MAUI host (Android and iOS), EF Core + SQLite.
 
+SDLC entry point for agents: `AGENTS.md`.
+
 ## Product
 
 - Refill day is each medication's prescription start day-of-month.
@@ -33,7 +35,7 @@ Personal local medication refill tracker. .NET 10, WPF host and .NET MAUI host (
 ## Non-negotiables
 
 - Branches: `<issue>-<slug>` (`8-refill-dates`). No `feature/` prefix. PRs target `main`. Do not push commits to `main`.
-- Track work on GitHub Issues and one Project (`issue-tracking`). One issue per branch and PR.
+- Track work on GitHub Issues and one Project (`issue-tracking`). One issue per branch and PR. Board Status: Backlog, Ready, In Progress, In Review, Done.
 - Schema changes go through EF migrations in `Pilldue.Data`. No Dapper or hand-rolled ADO.
 - New UI copy: the same key in both `UiLocalizer` catalogs (English and Serbian Latin).
 - Update `docs/` when a decision changes.
@@ -41,21 +43,21 @@ Personal local medication refill tracker. .NET 10, WPF host and .NET MAUI host (
 
 ## Parallel agents
 
-One issue per worktree (`ticket-worktree`). Use a cheaper model for helpers, thin UI, and isolated CRUD. Use a stronger model for EF migrations, cross-layer wiring, and hard rebases. If a cheaper agent fails twice on the same issue, retry with a stronger model.
+One issue per worktree (`ticket-worktree`). Cloud agents work on their own VM and branch; they still need an issue id and still move the board, and they do not use the local `PillDue-<id>` path. Use a cheaper model for helpers, thin UI, and isolated CRUD. Use a stronger model for EF migrations, cross-layer wiring, and hard rebases. If a cheaper agent fails twice on the same issue, retry with a stronger model.
 
 ## Task → rule
 
 | Task | Rule |
 |------|------|
 | Track issues and the project board | `issue-tracking`, skill `github-ticket-flow` |
-| Start implementation | `ticket-worktree` |
+| Start implementation | `ticket-worktree` (create the issue first if the user said to start and no id was given; move Status to In Progress) |
 | Where code goes | `layer-structure`, `model-separation` |
 | SQLite schema | `migrations` |
 | UI strings | `localization-both-resx` |
 | WPF screen changes | `wpf-mvvm` |
 | Tests | `testing` |
-| Open PR | `create-pr` (explicit `@create-pr` + issue id, from that worktree) |
-| Review a PR | `review-pr` (explicit `@review-pr` + PR number) |
+| Open PR | `create-pr` (explicit `@create-pr` + issue id; move Status to In Review) |
+| Review a PR | `review-pr` (explicit `@review-pr` + PR number; read-only until the user chooses findings) |
 | Refactor / new pattern | `refactoring-and-rules` |
 
 Index: `implementation-rules-index`.
