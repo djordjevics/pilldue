@@ -1,6 +1,18 @@
 # Pilldue v1 use cases
 
-Personal local refill tracker. One instance per person. No multi-user, no dose reminders, no pharmacy contact fields.
+Personal refill tracker. No dose reminders, no pharmacy contact fields.
+
+## Account login
+
+Cognito email and password are the account login. There is no local PIN.
+
+- A local PIN is not required after Cognito sign-in.
+- There is no local PIN unlock, PIN storage, backup key from a PIN, or forgotten-PIN flow.
+- Forgotten-password behavior is Cognito password reset.
+- Opening another account on the same device does not ask for a PIN.
+- First-start flow: sign in or create a Cognito account with email and password.
+
+This records the login decision. Login screens are not implemented in this slice.
 
 ## Config
 
@@ -77,5 +89,5 @@ User records that a dose was **missed** (medication + date) so it can be listed 
 
 - Dose reminders / push notifications
 - Pharmacy / doctor / Rx number fields
-- Multi-device sync / accounts
-- Cloud hosting
+- Local PIN unlock, PIN storage, a backup key from a PIN, or a forgotten-PIN flow
+- Cloud hosting as a replacement for Cognito account login

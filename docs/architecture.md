@@ -4,7 +4,7 @@
 
 Pilldue helps you track medications against a **monthly refill day**, package-based stock, and prescription validity — so you know what to buy before the next (or second) refill and when to renew the prescription.
 
-**Audience:** personal tool only. One local instance per person; never multi-tenant. See [use-cases.md](use-cases.md) for v1 flows.
+**Audience:** personal tool only. Never multi-tenant. Account login is Cognito email and password. See [use-cases.md](use-cases.md) for v1 flows and [Account login](#account-login).
 
 ## v1 scope
 
@@ -19,7 +19,20 @@ Pilldue helps you track medications against a **monthly refill day**, package-ba
 
 - Pharmacy / Rx numbers / doctor contacts
 - Dose reminders / push
-- Multi-user, cloud, sync accounts
+- Multi-user sharing of one medication list
+- Local PIN unlock, PIN storage, a backup key derived from a PIN, or a forgotten-PIN flow
+
+## Account login
+
+Cognito email and password are the account login. There is no local PIN.
+
+- A local PIN is not required after Cognito sign-in.
+- There is no local PIN unlock, PIN storage, backup key from a PIN, or forgotten-PIN flow.
+- Forgotten-password behavior is Cognito password reset.
+- Opening another account on the same device does not ask for a PIN.
+- First-start flow: sign in or create a Cognito account with email and password.
+
+This records the login decision. Login screens are not implemented in this slice.
 
 ## Stack
 
