@@ -46,3 +46,55 @@ jobs:
 
       - name: Build Android app
         run: dotnet build src/Pilldue.UI.MobileHost/Pilldue.UI.MobileHost.csproj -f net10.0-android -c Release
+
+  android-launch:
+    name: Android launch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build Android app
+        run: dotnet build src/Pilldue.UI.MobileHost/Pilldue.UI.MobileHost.csproj -f net10.0-android -c Release
+
+      - name: Launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            APK=$(find src/Pilldue.UI.MobileHost/bin/Release/net10.0-android -name '*-Signed.apk' | head -n 1)
+            test -n "$APK"
+            adb install -r "$APK"
+            adb shell monkey -p com.pilldue.app -c android.intent.category.LAUNCHER 1
+            sleep 20
+            pid=$(adb shell pidof com.pilldue.app | tr -d '\r')
+            echo "pid=$pid"
+            test -n "$pid"
+            adb shell dumpsys activity activities | tee /tmp/activities.txt
+            grep -F com.pilldue.app /tmp/activities.txt
+            adb logcat -d > /tmp/logcat.txt
+            if grep -E "FATAL EXCEPTION" /tmp/logcat.txt; then
+              echo "Crash detected"
+              cat /tmp/logcat.txt
+              exit 1
+            fi
