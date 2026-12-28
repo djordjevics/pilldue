@@ -14,6 +14,22 @@ Cognito email and password are the account login. There is no local PIN.
 
 This records the login decision. Login screens are not implemented in this slice.
 
+## Live store and planning
+
+The apps require the network. DynamoDB is the live store, partitioned by account.
+
+- `djordjevics/pilldue` is display and API-client code.
+- The backend is a separate repository: `djordjevics/pilldue-backend`.
+- Refill, stock, skip-dose, missed-dose, and planning rules live in `djordjevics/pilldue-backend`.
+- Lambda recalculates and saves the planning dates on write.
+- The apps display those dates and `end_date - current_date`.
+- CloudWatch holds operational logs. DynamoDB holds change history.
+- Lambda is not in a VPC.
+- Sandbox, staging, and prod share one AWS account. Resource names use the `sandbox`, `staging`, and `prod` postfixes.
+- Sandbox keeps 7 days of all logs. Staging keeps 14 days of detailed request traces and errors. Prod keeps 14 days of basic request outcomes and errors.
+
+This records the live-store and planning decision. The API is not implemented in this slice.
+
 ## Config
 
 | Key | Default | Storage |
@@ -77,12 +93,14 @@ User flags a skipped/missed dose → increase stock by the dose amount (typicall
 
 User records that a dose was **missed** (medication + date) so it can be listed later. **Stock does not change.** Use Flow 4 (skip dose) when inventory should go back up.
 
-## Derived values (Business)
+## Derived values
+
+These rules live in `djordjevics/pilldue-backend`. Lambda saves the planning dates on write. The apps display those dates and `end_date - current_date`.
 
 - Next refill date / second refill date from “today” + day-of-month rule (clamp invalid days to month end)
 - **Days in gap** = calendar days from one refill date to the next (month length sensitive)
-- **Last covered date (inclusive):** consume dosage only on dose days (`DoseIntervalDays` from prescription start); last covered is the date of the `floor(stock / dosage)`-th dose from as-of. Locked in `RefillCalendarRules`.
-- **Prescription end:** `PrescriptionStartDate.AddMonths(PrescriptionDurationMonths)` (default 6); locked in `RefillCalendarRules`
+- **Last covered date (inclusive):** consume dosage only on dose days (`DoseIntervalDays` from prescription start); last covered is the date of the `floor(stock / dosage)`-th dose from as-of
+- **Prescription end:** `PrescriptionStartDate.AddMonths(PrescriptionDurationMonths)` (default 6)
 - **Pills short** / **packages to buy** = `ceil(pillsShort / packageSize)` for flow 1 shortfalls (see 31-day / 28-pill example above)
 
 ## Out of scope (v1)
@@ -90,4 +108,4 @@ User records that a dose was **missed** (medication + date) so it can be listed 
 - Dose reminders / push notifications
 - Pharmacy / doctor / Rx number fields
 - Local PIN unlock, PIN storage, a backup key from a PIN, or a forgotten-PIN flow
-- Cloud hosting as a replacement for Cognito account login
+- Local SQLite as the live store
