@@ -2,9 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Pilldue.UI.Mobile.StartupPage">
-    <VerticalStackLayout Padding="24" VerticalOptions="Center">
+    <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
         <Label x:Name="StatusLabel"
                HorizontalOptions="Center"
                HorizontalTextAlignment="Center" />
+        <Button x:Name="SettingsButton"
+                HorizontalOptions="Center"
+                Clicked="OnSettingsClicked" />
     </VerticalStackLayout>
 </ContentPage>

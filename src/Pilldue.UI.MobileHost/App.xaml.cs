@@ -58,7 +58,7 @@ public partial class App : Application
             }
 
             UiLocalizer.Apply(config);
-            window.Page = new StartupPage(session.App);
+            window.Page = new NavigationPage(new StartupPage(session.App));
             session = null;
         }
         catch (Exception ex)

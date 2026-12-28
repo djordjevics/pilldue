@@ -30,6 +30,14 @@ public class MobileProjectBoundaryTests
         var screen = ReadRepoFile("src/Pilldue.UI.Mobile/StartupPage.xaml.cs");
         Assert.Contains("StartupPage(IPilldueApp app)", screen, StringComparison.Ordinal);
         Assert.Contains("GetConfigAsync", screen, StringComparison.Ordinal);
+
+        var settings = ReadRepoFile("src/Pilldue.UI.Mobile/SettingsPage.xaml.cs");
+        Assert.Contains("SettingsPage(IPilldueApp app)", settings, StringComparison.Ordinal);
+        Assert.Contains("GetConfigAsync", settings, StringComparison.Ordinal);
+        Assert.Contains("SaveConfigAsync", settings, StringComparison.Ordinal);
+        Assert.Contains("AppConfig.EnglishLanguage", settings, StringComparison.Ordinal);
+        Assert.Contains("AppConfig.SerbianLanguage", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("UiTheme", settings, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -49,7 +57,7 @@ public class MobileProjectBoundaryTests
         Assert.Contains("Microsoft.Maui.Storage.FileSystem.Current.AppDataDirectory", combined, StringComparison.Ordinal);
         Assert.Contains("SqliteDatabasePaths.FileName", combined, StringComparison.Ordinal);
         Assert.Contains("SqliteDatabasePaths.ConfigFileName", combined, StringComparison.Ordinal);
-        Assert.Contains("new StartupPage(session.App)", combined, StringComparison.Ordinal);
+        Assert.Contains("new NavigationPage(new StartupPage(session.App))", combined, StringComparison.Ordinal);
         Assert.Contains("_closing", combined, StringComparison.Ordinal);
         Assert.DoesNotContain("CreateDefaultSessionAsync", combined, StringComparison.Ordinal);
         var sceneDelegate = ReadRepoFile("src/Pilldue.UI.MobileHost/Platforms/iOS/SceneDelegate.cs");
