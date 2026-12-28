@@ -4,7 +4,7 @@
 
 Pilldue helps you track medications against a **monthly refill day**, package-based stock, and prescription validity — so you know what to buy before the next (or second) refill and when to renew the prescription.
 
-**Audience:** personal tool only. Never multi-tenant. Account login is Cognito email and password. See [use-cases.md](use-cases.md) for v1 flows and [Account login](#account-login).
+**Audience:** personal tool only. Never multi-tenant. Account login is Cognito email and password. The live store is DynamoDB. See [use-cases.md](use-cases.md) for flows, [Account login](#account-login), and [Live store and planning](#live-store-and-planning).
 
 ## v1 scope
 
@@ -34,35 +34,49 @@ Cognito email and password are the account login. There is no local PIN.
 
 This records the login decision. Login screens are not implemented in this slice.
 
+## Live store and planning
+
+The apps require the network. DynamoDB is the live store, partitioned by account. Local SQLite is not the live store.
+
+- `djordjevics/pilldue` is display and API-client code.
+- The backend is a separate repository: `djordjevics/pilldue-backend`.
+- Refill, stock, skip-dose, missed-dose, and planning rules live in `djordjevics/pilldue-backend`.
+- Lambda recalculates and saves the planning dates on write.
+- The apps display those dates and `end_date - current_date`.
+- CloudWatch holds operational logs. DynamoDB holds change history.
+- Lambda is not in a VPC.
+- Sandbox, staging, and prod share one AWS account. Resource names use the `sandbox`, `staging`, and `prod` postfixes.
+- Sandbox keeps 7 days of all logs. Staging keeps 14 days of detailed request traces and errors. Prod keeps 14 days of basic request outcomes and errors.
+
+This records the live-store and planning decision. The API and the app client are not implemented in this slice. Until that client lands, the code still in this repository can run against local SQLite.
+
 ## Stack
 
 | Topic | Choice |
 |-------|--------|
-| Delivery | Local WPF exe on Windows; .NET MAUI app on Android and iOS |
+| Delivery | WPF app on Windows; .NET MAUI app on Android |
 | UI | WPF (`Pilldue.UI.Desktop`) and .NET MAUI (`Pilldue.UI.MobileHost`) |
-| Persistence | **SQLite via EF Core** (migrations for schema) |
-| Config | File (UI language and theme) — not EF |
+| Live store | **DynamoDB**, partitioned by account |
+| API | Lambda handlers in `djordjevics/pilldue-backend`, not in a VPC |
+| App config | Local file for UI language (and Windows theme) |
 | .NET | .NET 10 (`net10.0`) |
 | Solution | [Pilldue.slnx](../Pilldue.slnx) |
 
-### Schema and data access
+### Current local code path
 
-- Use **EF Core** + SQLite in `Pilldue.Data` for tables and repository implementations.
-- Manage schema with **EF migrations**; apply on startup (or explicit migrate in tests with temp DB) via `PilldueDbBootstrap.MigrateAsync`.
-- Do **not** use Dapper or hand-rolled ADO for v1.
-- Config file stays a simple file store (JSON or similar), separate from EF.
+Until the API client lands, this repository still contains EF Core + SQLite in `Pilldue.Data` for the current local app. That path is not the live store in the chosen design. Config stays a simple file store (JSON or similar).
 
-**Default SQLite path (WPF):** `%UserProfile%/Pilldue/pilldue.db`, with `config.json` in the same folder (see `SqliteDatabasePaths`). The WPF host opens that location through `PilldueComposition.CreateDefaultSessionAsync`. On startup, if the profile folder has no database and `%LocalAppData%/Pilldue/pilldue.db` exists, that database and `config.json` are moved. Design-time `pilldue-design.db` stays out of the user folder. Tables: `medications`, `refill_events`, `skip_dose_events`, `missed_dose_events`.
+**Default SQLite path (WPF, current local code):** `%UserProfile%/Pilldue/pilldue.db`, with `config.json` in the same folder (see `SqliteDatabasePaths`). The WPF host opens that location through `PilldueComposition.CreateDefaultSessionAsync`. On startup, if the profile folder has no database and `%LocalAppData%/Pilldue/pilldue.db` exists, that database and `config.json` are moved. Design-time `pilldue-design.db` stays out of the user folder.
 
-**Mobile SQLite path:** `Pilldue.UI.MobileHost` does not use the Windows profile or LocalAppData folders. It calls `PilldueComposition.CreateSessionAsync` with `pilldue.db` and `config.json` under `FileSystem.Current.AppDataDirectory` on the device.
+**Mobile SQLite path (current local code):** `Pilldue.UI.MobileHost` does not use the Windows profile or LocalAppData folders. It calls `PilldueComposition.CreateSessionAsync` with `pilldue.db` and `config.json` under `FileSystem.Current.AppDataDirectory` on the device.
 
 ## Solution layout and dependencies
 
 ```
 Pilldue.slnx
 src/
-  Pilldue.Business/    # domain, ports, pure logic, app services, shared UI catalogs
-  Pilldue.Data/        # EF Core + SQLite (migrations) + config file + composition helpers
+  Pilldue.Business/    # UI catalogs and current local app services; planning rules move to the backend
+  Pilldue.Data/        # current local SQLite path + config file + composition helpers
   Pilldue.UI.Wpf/         # WPF screens (Business only)
   Pilldue.UI.Desktop/     # WPF host / composition root (Windows-only)
   Pilldue.UI.Mobile/      # MAUI screens (Business only; Android and iOS)
@@ -84,15 +98,15 @@ flowchart TB
   Data --> Business
 ```
 
-- Ports and entities live in **Business** (plus in-memory fakes for tests)
 - English and Serbian Latin UI catalogs live in **Business** (`UiLocalizer`). Screen projects do not reference Spectre.Console
-- **Data** implements ports with **EF Core + SQLite** (and config file for app settings) and exposes `PilldueComposition` for hosts
+- Display and API-client code stays in this repository. Refill and planning rules live in `djordjevics/pilldue-backend`
+- **Data** currently implements the local SQLite path and config file for the code still in this repository
 - **UI.Wpf** is the WPF screen library. It references Business only. Screens bind to view models, and each window code-behind only calls `InitializeComponent`. View models call `IPilldueApp` for list, add, edit, refill, remove, stock coverage, skip dose, missed dose, the refill calendar, and settings (language and theme). Dialogs and message boxes go through a UI interaction type in this project so view models do not reference `Window`. It does not reference Data, EF Core, SQLite, or SQL
 - **UI.Desktop** is the Windows WPF composition root: opens the session with `PilldueComposition`, builds the main view model and the UI interaction type, and applies `UiLocalizer` and `WpfTheme`. It does not own screen logic
 - **UI.Mobile** is the MAUI screen library for Android and iOS. It references Business only and receives `IPilldueApp`. It does not reference Data, EF Core, SQLite, or SQL
 - **UI.MobileHost** is the Android and iOS composition root: opens the session with `PilldueComposition.CreateSessionAsync` (app data directory) and passes `IPilldueApp` into the MAUI screens. It does not call `CreateDefaultSessionAsync`
 
-Shared planning formulas live in `RefillCalendarRules` (day clamp, packages-to-buy, inclusive last-covered rule, prescription end = start + duration months). Full query implementations are tracked in business issues C1–C9.
+Planning formulas belong in the backend repository. The apps display saved planning dates and compute `end_date - current_date`.
 
 ## Tests
 
