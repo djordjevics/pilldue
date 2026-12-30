@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Pilldue.ApiClient/Pilldue.ApiClient.csproj" />
     <Project Path="src/Pilldue.Business/Pilldue.Business.csproj" />
     <Project Path="src/Pilldue.Data/Pilldue.Data.csproj" />
     <Project Path="src/Pilldue.UI.Wpf/Pilldue.UI.Wpf.csproj" />
@@ -8,6 +9,7 @@
     <Project Path="src/Pilldue.UI.MobileHost/Pilldue.UI.MobileHost.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Pilldue.ApiClient.Tests/Pilldue.ApiClient.Tests.csproj" />
     <Project Path="tests/Pilldue.Business.Tests/Pilldue.Business.Tests.csproj" />
     <Project Path="tests/Pilldue.Data.Tests/Pilldue.Data.Tests.csproj" />
     <Project Path="tests/Pilldue.UI.Wpf.Tests/Pilldue.UI.Wpf.Tests.csproj" />
