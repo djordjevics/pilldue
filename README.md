@@ -23,6 +23,6 @@ dotnet test Pilldue.slnx
 dotnet run --project src/Pilldue.UI.Desktop
 ```
 
-Docs: [Use cases](docs/use-cases.md) · [Architecture](docs/architecture.md) · [Getting started](docs/getting-started.md) · [Development](docs/development.md) · [Agents](AGENTS.md) · [Improvements](docs/improvements.md) · [todo.md](todo.md)
+Docs: [Functional spec](docs/functional-spec.md) · [Use cases](docs/use-cases.md) · [Architecture](docs/architecture.md) · [Getting started](docs/getting-started.md) · [Development](docs/development.md) · [Agents](AGENTS.md) · [Improvements](docs/improvements.md) · [todo.md](todo.md)
 
 Backend: [https://github.com/djordjevics/pilldue-backend](https://github.com/djordjevics/pilldue-backend)
