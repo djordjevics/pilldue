@@ -29,6 +29,9 @@ jobs:
       - name: Build Windows desktop app
         run: dotnet build src/Pilldue.UI.Desktop/Pilldue.UI.Desktop.csproj -c Release
 
+      - name: API client unit tests
+        run: dotnet test tests/Pilldue.ApiClient.Tests/Pilldue.ApiClient.Tests.csproj -c Release
+
       - name: Business unit tests
         run: dotnet test tests/Pilldue.Business.Tests/Pilldue.Business.Tests.csproj -c Release
 
