@@ -95,3 +95,28 @@ Publish a small exe when ready to distribute:
 ```bash
 dotnet publish src/Pilldue.UI.Desktop -c Release -o ./publish
 ```
+
+## Continuous integration and releases
+
+GitHub Actions workflows are path-filtered so unrelated changes do not rebuild every target:
+
+| Workflow | Triggers when |
+|----------|---------------|
+| `ci-desktop.yml` | Desktop, WPF, Business, Data, tests, or desktop workflow paths change |
+| `ci-android.yml` | Mobile, MobileHost, Business, Data, core unit tests, or Android workflow paths change |
+| `release.yml` | A `v*` tag is pushed and the tagged commit is on `main` |
+
+Pushing a `v*` tag on `main` creates a GitHub Release with a self-contained Windows `win-x64` zip and an Android APK. Version metadata comes from the tag (for example `v1.2.3` → `1.2.3`).
+
+### Android release signing (optional secrets)
+
+For production APK signing in `release.yml`, configure these repository secrets (do not commit keystore files):
+
+| Secret | Purpose |
+|--------|---------|
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded release `.jks` or `.keystore` |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | Key alias |
+| `ANDROID_KEY_PASSWORD` | Key password |
+
+When all four are set, the release workflow decodes the keystore to the runner temp directory and passes signing properties to `dotnet publish`. When they are missing, the APK is still built and attached to the release but signed with the default debug keystore (smoke testing only). The workflow does not generate an ephemeral keystore in either case.
