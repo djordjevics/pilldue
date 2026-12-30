@@ -1,0 +1,151 @@
+name: Release packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify-tag-on-main:
+    name: Verify tag is on main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Assert tag commit is reachable from main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "Tag commit ${GITHUB_SHA} is not on origin/main."
+            exit 1
+          fi
+
+  release:
+    name: Build and publish GitHub Release
+    needs: verify-tag-on-main
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve semver from tag
+        id: version
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == v* ]]; then
+            SEMVER="${TAG#v}"
+          else
+            SEMVER="$TAG"
+          fi
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${SEMVER}."
+          MAJOR=${MAJOR:-0}
+          MINOR=${MINOR:-0}
+          PATCH=${PATCH:-0}
+          ANDROID_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
+          echo "android_code=$ANDROID_CODE" >> "$GITHUB_OUTPUT"
+          echo "Publishing version $SEMVER (Android version code $ANDROID_CODE) from tag $TAG"
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Publish standalone Windows desktop (win-x64)
+        run: |
+          dotnet publish src/Pilldue.UI.Desktop/Pilldue.UI.Desktop.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=false `
+            -p:Version=${{ steps.version.outputs.semver }} `
+            -p:AssemblyVersion=${{ steps.version.outputs.semver }}.0 `
+            -p:FileVersion=${{ steps.version.outputs.semver }}.0 `
+            -o artifacts/desktop-win-x64
+
+      - name: Zip Windows desktop package
+        run: |
+          Compress-Archive -Path artifacts/desktop-win-x64/* `
+            -DestinationPath artifacts/Pilldue-Desktop-win-x64-${{ github.ref_name }}.zip
+
+      - name: Configure Android signing
+        id: android_signing
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE_B64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            KEYSTORE_PATH="${RUNNER_TEMP}/pilldue-release.keystore"
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "Using repository Android signing secrets (keystore decoded to runner temp)."
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Android signing::ANDROID_* secrets are not fully configured. The APK will be signed with the default MAUI/Android debug keystore (smoke tests only). Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD for release signing."
+          fi
+
+      - name: Publish signed Android APK
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          SIGN_PROPS=()
+          if [[ "${{ steps.android_signing.outputs.mode }}" == "release" ]]; then
+            SIGN_PROPS+=(
+              "-p:AndroidKeyStore=true"
+              "-p:AndroidSigningKeyStore=${{ steps.android_signing.outputs.keystore_path }}"
+              "-p:AndroidSigningStorePass=${KEYSTORE_PASSWORD}"
+              "-p:AndroidSigningKeyAlias=${KEY_ALIAS}"
+              "-p:AndroidSigningKeyPass=${KEY_PASSWORD}"
+            )
+          fi
+          dotnet publish src/Pilldue.UI.MobileHost/Pilldue.UI.MobileHost.csproj \
+            -f net10.0-android \
+            -c Release \
+            -p:ApplicationDisplayVersion="${{ steps.version.outputs.semver }}" \
+            -p:ApplicationVersion="${{ steps.version.outputs.android_code }}" \
+            "${SIGN_PROPS[@]}" \
+            -o artifacts/android
+
+      - name: Collect APK artifact
+        shell: bash
+        run: |
+          APK=$(find artifacts/android -name '*.apk' -type f | head -n 1)
+          if [[ -z "$APK" ]]; then
+            echo "No APK found under artifacts/android"
+            find artifacts/android -type f || true
+            exit 1
+          fi
+          cp "$APK" "artifacts/Pilldue-Android-${{ github.ref_name }}.apk"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Pilldue ${{ github.ref_name }}
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            ## Packages
+            - **Windows** — self-contained `win-x64` zip (no separate .NET runtime install)
+            - **Android** — APK (`Pilldue-Android-${{ github.ref_name }}.apk`)
+
+            ### Android signing
+            When repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` are set, the APK is signed with that keystore. Otherwise the workflow uses the default debug keystore and the APK is for smoke testing only — configure the secrets before distributing a production build.
+
+            Built from `${{ github.sha }}` on `${{ github.ref_name }}`.
+          files: |
+            artifacts/Pilldue-Desktop-win-x64-${{ github.ref_name }}.zip
+            artifacts/Pilldue-Android-${{ github.ref_name }}.apk
