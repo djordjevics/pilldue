@@ -102,6 +102,8 @@ Desktop (**About** on the main window) and Android (**O aplikaciji** / **About**
 
 Set the environment at process start with `PILLDUE_TARGET_ENVIRONMENT`. When unset, the app uses `sandbox`. Unknown values also fall back to `sandbox`.
 
+API client mode and sandbox HTTP settings: [api-client.md](api-client.md).
+
 ## Android emulator (Android Studio AVD)
 
 To run the MAUI Android host on an emulator locally:

@@ -5,6 +5,7 @@ on:
     paths: &desktop_paths
       - "src/Pilldue.UI.Desktop/**"
       - "src/Pilldue.UI.Wpf/**"
+      - "src/Pilldue.ApiClient/**"
       - "src/Pilldue.Business/**"
       - "src/Pilldue.Data/**"
       - "tests/**"
