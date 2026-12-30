@@ -33,10 +33,16 @@ public partial class StartupPage : ContentPage
         await Navigation.PushAsync(new SettingsPage(_app));
     }
 
+    private async void OnAboutClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new AboutPage());
+    }
+
     private void ApplyCaptions()
     {
         Title = UiLocalizer.Get("Mobile.Ready");
         StatusLabel.Text = UiLocalizer.Get("Mobile.Ready");
         SettingsButton.Text = UiLocalizer.Get("Desktop.Settings");
+        AboutButton.Text = UiLocalizer.Get("Desktop.About");
     }
 }

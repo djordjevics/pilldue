@@ -67,6 +67,9 @@ public partial class MainViewModel : ObservableObject
     private string _settingsCaption = string.Empty;
 
     [ObservableProperty]
+    private string _aboutCaption = string.Empty;
+
+    [ObservableProperty]
     private string _nameHeader = string.Empty;
 
     [ObservableProperty]
@@ -292,6 +295,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void About()
+    {
+        _interaction.ShowAbout(new AboutViewModel());
+    }
+
+    [RelayCommand]
     private async Task SettingsAsync()
     {
         try
@@ -325,6 +334,7 @@ public partial class MainViewModel : ObservableObject
         MissedCaption = UiLocalizer.Get("Desktop.Missed");
         CalendarCaption = UiLocalizer.Get("Desktop.Calendar");
         SettingsCaption = UiLocalizer.Get("Desktop.Settings");
+        AboutCaption = UiLocalizer.Get("Desktop.About");
         NameHeader = UiLocalizer.Get("List.ColName");
         StockHeader = UiLocalizer.Get("List.ColStock");
         DoseHeader = UiLocalizer.Get("Desktop.ColDose");

@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <RootNamespace>Pilldue.UI.Desktop</RootNamespace>
+    <Version>1.0</Version>
     <!-- Built-in fluent ThemeMode is still marked experimental (WPF0001). -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <ApplicationIcon />

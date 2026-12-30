@@ -11,6 +11,7 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>Pilldue</ApplicationTitle>
     <ApplicationId>com.pilldue.app</ApplicationId>
+    <Version>1.0</Version>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>

@@ -61,6 +61,9 @@ public sealed class WpfUiInteraction : IUiInteraction
     public bool ShowSettings(SettingsViewModel viewModel) =>
         Show(new SettingsWindow(), viewModel) == true;
 
+    public void ShowAbout(AboutViewModel viewModel) =>
+        _ = Show(new AboutWindow(), viewModel);
+
     private bool? Show(Window window, object viewModel)
     {
         ArgumentNullException.ThrowIfNull(window);
