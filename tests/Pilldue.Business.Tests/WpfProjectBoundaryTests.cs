@@ -34,6 +34,7 @@ public class WpfProjectBoundaryTests
             new[]
             {
                 "AboutWindow.xaml.cs",
+                "AccountPickerWindow.xaml.cs",
                 "AddMedicationWindow.xaml.cs",
                 "BulkRefillWindow.xaml.cs",
                 "CalendarWindow.xaml.cs",
@@ -42,6 +43,7 @@ public class WpfProjectBoundaryTests
                 "MissedDoseWindow.xaml.cs",
                 "RefillWindow.xaml.cs",
                 "SettingsWindow.xaml.cs",
+                "SignInAccountWindow.xaml.cs",
                 "SkipDoseWindow.xaml.cs",
                 "StockCoverageWindow.xaml.cs",
             },

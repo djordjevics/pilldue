@@ -34,12 +34,26 @@ public static class PilldueApiConnectionSettingsLoader
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
+            return PilldueApiTransportMode.Local;
+        }
+
+        var trimmed = raw.Trim();
+        if (trimmed.Equals("http", StringComparison.OrdinalIgnoreCase))
+        {
+            return PilldueApiTransportMode.Http;
+        }
+
+        if (trimmed.Equals("fake", StringComparison.OrdinalIgnoreCase))
+        {
             return PilldueApiTransportMode.Fake;
         }
 
-        return raw.Trim().Equals("http", StringComparison.OrdinalIgnoreCase)
-            ? PilldueApiTransportMode.Http
-            : PilldueApiTransportMode.Fake;
+        if (trimmed.Equals("local", StringComparison.OrdinalIgnoreCase))
+        {
+            return PilldueApiTransportMode.Local;
+        }
+
+        return PilldueApiTransportMode.Local;
     }
 
     private static string? TrimToNull(string? value) =>

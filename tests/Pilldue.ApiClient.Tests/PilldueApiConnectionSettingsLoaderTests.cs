@@ -11,7 +11,7 @@ public sealed class PilldueApiConnectionSettingsLoaderTests
 
         var settings = PilldueApiConnectionSettingsLoader.Load();
 
-        Assert.Equal(PilldueApiTransportMode.Fake, settings.Mode);
+        Assert.Equal(PilldueApiTransportMode.Local, settings.Mode);
         Assert.Null(settings.ApiBaseUrl);
     }
 

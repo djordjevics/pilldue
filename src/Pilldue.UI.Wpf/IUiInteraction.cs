@@ -35,4 +35,10 @@ public interface IUiInteraction
     bool ShowSettings(SettingsViewModel viewModel);
 
     void ShowAbout(AboutViewModel viewModel);
+
+    bool ShowAccountPicker(AccountPickerViewModel viewModel);
+
+    bool ShowSignInAccount(SignInAccountViewModel viewModel);
+
+    void CloseMainWindow();
 }

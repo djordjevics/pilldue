@@ -70,6 +70,15 @@ public partial class MainViewModel : ObservableObject
     private string _aboutCaption = string.Empty;
 
     [ObservableProperty]
+    private string _switchAccountCaption = string.Empty;
+
+    [ObservableProperty]
+    private bool _requestedAccountSwitch;
+
+    [ObservableProperty]
+    private bool _showAccountSwitch;
+
+    [ObservableProperty]
     private string _nameHeader = string.Empty;
 
     [ObservableProperty]
@@ -301,6 +310,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void SwitchAccount()
+    {
+        RequestedAccountSwitch = true;
+        _interaction.CloseMainWindow();
+    }
+
+    [RelayCommand]
     private async Task SettingsAsync()
     {
         try
@@ -335,6 +351,7 @@ public partial class MainViewModel : ObservableObject
         CalendarCaption = UiLocalizer.Get("Desktop.Calendar");
         SettingsCaption = UiLocalizer.Get("Desktop.Settings");
         AboutCaption = UiLocalizer.Get("Desktop.About");
+        SwitchAccountCaption = UiLocalizer.Get("Account.Switch");
         NameHeader = UiLocalizer.Get("List.ColName");
         StockHeader = UiLocalizer.Get("List.ColStock");
         DoseHeader = UiLocalizer.Get("Desktop.ColDose");
