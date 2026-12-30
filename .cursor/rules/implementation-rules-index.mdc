@@ -24,5 +24,6 @@ SDLC entry point: `AGENTS.md`.
 | **ticket-worktree** | Always-on: GitHub issue + sibling worktree before edits; create the issue if start was requested with no id |
 | **create-pr** | Explicit `@create-pr`: Bugbot, push, PR to `main`, move to In Review, remove the worktree |
 | **review-pr** | Explicit `@review-pr`: standards review in `.cursor/skills/review-pr/`; read-only until the user chooses findings |
+| **agent-model-quota** | Always-on: Pro+ pools, default model slugs, and in-flight switching (chat, CreateAgent, SendToAgent) |
 
 Skills: `github-ticket-flow` (`gh` commands for `issue-tracking`, including Status moves), `review-pr` (this review procedure).

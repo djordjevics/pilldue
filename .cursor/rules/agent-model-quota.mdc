@@ -1,0 +1,69 @@
+---
+description: Always-on — Pro+ model pools, default slugs, and in-flight switching for agents
+alwaysApply: true
+---
+
+# Agent model and Pro+ quota
+
+On Cursor **Pro+** (~$60/mo), usage splits into two pools:
+
+1. **Cursor models** (generous): Grok 4.6, Grok 4.5, Composer 2.5.
+2. **Other / third-party** (~$70 included, API rates): Claude, GPT. **This pool drains fastest.**
+
+If the third-party pool is **exhausted**: stop using Claude/GPT immediately. Do not keep routing to them. Do not silently rely on Auto Intelligence to pick them. Continue on Cursor models only, or halt and report quota exhaustion.
+
+Tab completions are unlimited and do not draw from the $70 pool.
+
+## Strategy
+
+Treat the third-party pool as a **precision tool**, not the daily driver.
+
+- Claude/GPT only for **planning**, **architecture**, **hard bugs**, **race conditions**, or **multi-file refactor design**. When the plan is clear, **switch back** to a Cursor model for edits.
+- **Auto Cost** only for routine work. Do not leave **Auto Balance** or **Auto Intelligence** on for routine tasks (they can route to Opus at full API rates).
+- Keep context small: one chat/issue per distinct task; `@file` or line ranges, not whole-repo scans.
+
+## Relative cost (per 1M tokens, approximate)
+
+| Model | Input / cache read / output | Use |
+|-------|-----------------------------|-----|
+| **Composer 2.5** (standard, not Fast) | ~$0.50 / $0.20 / $2.50 | Cheapest — routine edits, boilerplate, CRUD, executing a plan |
+| **Grok 4.5 / 4.6** (standard) | ~$2.00 / $0.50 / $6.00 | Everyday coding, medium complexity, agent loops |
+| Composer 2.5 Fast | ~$3.00 input | Skip unless the user asked for speed |
+| Grok Fast | ~$4.00 / $1.00+ | ~2× standard Grok — skip unless the user asked |
+
+## Default workflow
+
+1. **Everyday coding and edits:** `composer-2.5` (standard). Do not pass Fast unless the user asked.
+2. **Medium features / agent work:** `grok-4.6` before touching third-party.
+3. **Hard problems / architecture:** switch manually to Claude or GPT for a **focused plan**, then **immediately** switch back to `composer-2.5` for implementation.
+
+## In-flight switching (required)
+
+Phases change; **change the model**. Do not stay on Claude/GPT through implementation.
+
+### This chat / cloud worker
+
+- Start implementation on `composer-2.5` unless the task is medium agent scope (`grok-4.6`) or a short plan-only burst (Claude/GPT).
+- After a plan exists, **manually select** `composer-2.5` before bulk edits.
+- Hard bug mid-implementation: brief `grok-4.6` or Claude/GPT, then drop back to `composer-2.5`.
+
+### CreateAgent
+
+- Set `model` to match the worker phase.
+- Default new **implementation** workers to `composer-2.5`.
+- Use `grok-4.6` for medium agent loops (explore + implement).
+- Use a Claude/GPT slug only for a **short** planning or debug worker; hand execution to a `composer-2.5` worker (new agent or follow-up).
+
+### SendToAgent
+
+- Pass `model` when the next phase is cheaper or needs more depth.
+- After a plan: `SendToAgent` with `model: "composer-2.5"` for edits.
+- Stuck on implementation: bump to `grok-4.6` or a short Claude burst, then `model: "composer-2.5"` again.
+
+### Fast mode
+
+Never use `speed: "fast"` unless the user explicitly asked.
+
+### Quota exhausted
+
+Stop third-party models; continue only on Composer/Grok or stop and report to the user/coordinator.
