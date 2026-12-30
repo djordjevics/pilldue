@@ -33,6 +33,7 @@ public class WpfProjectBoundaryTests
         Assert.Equal(
             new[]
             {
+                "AboutWindow.xaml.cs",
                 "AddMedicationWindow.xaml.cs",
                 "BulkRefillWindow.xaml.cs",
                 "CalendarWindow.xaml.cs",

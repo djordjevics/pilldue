@@ -115,4 +115,8 @@ internal sealed class FakeUiInteraction : IUiInteraction
 
     public bool ShowSettings(SettingsViewModel viewModel) =>
         Settings?.Invoke(viewModel) ?? false;
+
+    public AboutViewModel? AboutShown { get; private set; }
+
+    public void ShowAbout(AboutViewModel viewModel) => AboutShown = viewModel;
 }

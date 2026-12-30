@@ -33,4 +33,6 @@ public interface IUiInteraction
     bool ShowFlagMissedDose(FlagMissedDoseViewModel viewModel);
 
     bool ShowSettings(SettingsViewModel viewModel);
+
+    void ShowAbout(AboutViewModel viewModel);
 }

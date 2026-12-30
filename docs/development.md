@@ -96,6 +96,26 @@ Publish a small exe when ready to distribute:
 dotnet publish src/Pilldue.UI.Desktop -c Release -o ./publish
 ```
 
+## Info/About and target environment
+
+Desktop (**About** on the main window) and Android (**O aplikaciji** / **About** on the startup page) show the product name, build version (from the host assembly / MAUI version metadata), platform, and active target environment (`sandbox`, `staging`, or `prod`).
+
+Set the environment at process start with `PILLDUE_TARGET_ENVIRONMENT`. When unset, the app uses `sandbox`. Unknown values also fall back to `sandbox`.
+
+## Android emulator (Android Studio AVD)
+
+To run the MAUI Android host on an emulator locally:
+
+1. Install [Android Studio](https://developer.android.com/studio) with the SDK and **Android Virtual Device** manager.
+2. Create a device (**Pixel 6**, **API 34**, **x86_64** image is a good default).
+3. Start the AVD from Device Manager, then build and deploy:
+
+```bash
+dotnet build src/Pilldue.UI.MobileHost -f net10.0-android -t:Run
+```
+
+If `adb devices` lists the emulator, MAUI deploys to it. CI uses the same API level in `.github/workflows/ci-android.yml` when building on Windows runners.
+
 ## Continuous integration and releases
 
 GitHub Actions workflows are path-filtered so unrelated changes do not rebuild every target:
