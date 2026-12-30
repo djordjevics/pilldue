@@ -7,7 +7,7 @@ The `Pilldue.ApiClient` project calls the Lambda HTTP API. Until live AWS sandbo
 | Variable | Purpose |
 |----------|---------|
 | `PILLDUE_TARGET_ENVIRONMENT` | `sandbox`, `staging`, or `prod` (default `sandbox`). Shown on Info/About. |
-| `PILLDUE_API_MODE` | `fake` (default) or `http`. |
+| `PILLDUE_API_MODE` | `local` (default), `fake`, or `http`. `local` keeps the SQLite desktop path. `fake` / `http` enable the account picker and API-backed medication list. |
 | `PILLDUE_API_BASE_URL` | Required when mode is `http` (sandbox/staging/prod API Gateway URL). |
 | `PILLDUE_COGNITO_APP_CLIENT_ID` | Public Cognito app client id for the target environment (optional until sign-in is wired). |
 

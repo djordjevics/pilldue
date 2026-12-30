@@ -9,6 +9,8 @@ public static class PilldueMedicationApiClientFactory
         ArgumentNullException.ThrowIfNull(settings);
         return settings.Mode switch
         {
+            PilldueApiTransportMode.Local =>
+                throw new InvalidOperationException("Local transport does not use a remote medication API client."),
             PilldueApiTransportMode.Fake => new FakePilldueMedicationApiClient(),
             PilldueApiTransportMode.Http => new HttpPilldueMedicationApiClient(
                 settings,

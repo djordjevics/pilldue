@@ -64,6 +64,14 @@ public sealed class WpfUiInteraction : IUiInteraction
     public void ShowAbout(AboutViewModel viewModel) =>
         _ = Show(new AboutWindow(), viewModel);
 
+    public bool ShowAccountPicker(AccountPickerViewModel viewModel) =>
+        Show(new AccountPickerWindow(), viewModel) == true;
+
+    public bool ShowSignInAccount(SignInAccountViewModel viewModel) =>
+        Show(new SignInAccountWindow(), viewModel) == true;
+
+    public void CloseMainWindow() => Application.Current.MainWindow?.Close();
+
     private bool? Show(Window window, object viewModel)
     {
         ArgumentNullException.ThrowIfNull(window);

@@ -27,6 +27,18 @@
                 <Button Content="{Binding SkipCaption}" Width="72" Margin="0,0,8,0" Command="{Binding SkipCommand}" />
                 <Button Content="{Binding MissedCaption}" Width="80" Margin="0,0,8,0" Command="{Binding MissedCommand}" />
                 <Button Content="{Binding CalendarCaption}" Width="88" Margin="0,0,8,0" Command="{Binding CalendarCommand}" />
+                <Button Content="{Binding SwitchAccountCaption}" MinWidth="120" Margin="0,0,8,0" Command="{Binding SwitchAccountCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowAccountSwitch}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
                 <Button Content="{Binding AboutCaption}" MinWidth="88" Margin="0,0,8,0" Command="{Binding AboutCommand}" />
                 <Button Content="{Binding SettingsCaption}" MinWidth="88" Command="{Binding SettingsCommand}" />
             </StackPanel>

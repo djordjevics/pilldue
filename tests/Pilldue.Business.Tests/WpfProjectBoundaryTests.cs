@@ -34,6 +34,7 @@ public class WpfProjectBoundaryTests
             new[]
             {
                 "AboutWindow.xaml.cs",
+                "AccountPickerWindow.xaml.cs",
                 "AddMedicationWindow.xaml.cs",
                 "BulkRefillWindow.xaml.cs",
                 "CalendarWindow.xaml.cs",
@@ -42,6 +43,7 @@ public class WpfProjectBoundaryTests
                 "MissedDoseWindow.xaml.cs",
                 "RefillWindow.xaml.cs",
                 "SettingsWindow.xaml.cs",
+                "SignInAccountWindow.xaml.cs",
                 "SkipDoseWindow.xaml.cs",
                 "StockCoverageWindow.xaml.cs",
             },
@@ -69,7 +71,7 @@ public class WpfProjectBoundaryTests
         Assert.Contains("UiLocalizer.Apply", host, StringComparison.Ordinal);
         Assert.Contains("WpfTheme.Apply", host, StringComparison.Ordinal);
         Assert.Contains("new WpfUiInteraction()", host, StringComparison.Ordinal);
-        Assert.Contains("new MainViewModel(_session.App, interaction)", host, StringComparison.Ordinal);
+        Assert.Contains("new MainViewModel(app, interaction)", host, StringComparison.Ordinal);
         Assert.Contains("new MainWindow", host, StringComparison.Ordinal);
         Assert.DoesNotContain("ListMedicationsAsync", host, StringComparison.Ordinal);
         Assert.DoesNotContain("AddMedicationAsync", host, StringComparison.Ordinal);

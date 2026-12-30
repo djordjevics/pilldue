@@ -6,7 +6,7 @@ namespace Pilldue.ApiClient;
 /// </summary>
 public sealed class PilldueApiConnectionSettings
 {
-    public PilldueApiTransportMode Mode { get; init; } = PilldueApiTransportMode.Fake;
+    public PilldueApiTransportMode Mode { get; init; } = PilldueApiTransportMode.Local;
 
     public string TargetEnvironment { get; init; } = AppBuildInfo.Sandbox;
 

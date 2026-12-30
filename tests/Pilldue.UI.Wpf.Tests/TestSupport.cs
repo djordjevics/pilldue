@@ -119,4 +119,12 @@ internal sealed class FakeUiInteraction : IUiInteraction
     public AboutViewModel? AboutShown { get; private set; }
 
     public void ShowAbout(AboutViewModel viewModel) => AboutShown = viewModel;
+
+    public bool ShowAccountPicker(AccountPickerViewModel viewModel) => false;
+
+    public bool ShowSignInAccount(SignInAccountViewModel viewModel) => false;
+
+    public void CloseMainWindow()
+    {
+    }
 }
