@@ -71,7 +71,7 @@ public class WpfProjectBoundaryTests
         Assert.Contains("UiLocalizer.Apply", host, StringComparison.Ordinal);
         Assert.Contains("WpfTheme.Apply", host, StringComparison.Ordinal);
         Assert.Contains("new WpfUiInteraction()", host, StringComparison.Ordinal);
-        Assert.Contains("new MainViewModel(_session.App, interaction)", host, StringComparison.Ordinal);
+        Assert.Contains("new MainViewModel(app, interaction)", host, StringComparison.Ordinal);
         Assert.Contains("new MainWindow", host, StringComparison.Ordinal);
         Assert.DoesNotContain("ListMedicationsAsync", host, StringComparison.Ordinal);
         Assert.DoesNotContain("AddMedicationAsync", host, StringComparison.Ordinal);
