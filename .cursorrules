@@ -1,0 +1,14 @@
+# Context & Quota Efficiency Rules
+
+## Scope & Context Hygiene
+- Only read files explicitly referenced via @file or directly required to answer the prompt. Do not perform broad repo-wide scans or recursive folder searches unless asked.
+- Never attach or re-print entire files when making small edits. Show only targeted diffs or the specific methods being changed.
+- Keep responses concise and direct. Skip introductory summaries, redundant explanations, and post-edit recaps unless requested.
+
+## Planning vs. Implementation
+- When asked to plan, architect, or debug a complex issue: output a concise, step-by-step technical plan with exact file paths, method signatures, and edge cases. Do NOT write full implementation code or run multi-file edit loops unless explicitly told to implement.
+- When implementing: follow the provided plan strictly. Make minimal, surgical edits rather than refactoring surrounding code or adding unrequested abstractions.
+
+## Loop Prevention
+- Stop after 2 failed attempts to fix the same build/test error. Summarize the error, your hypothesis, and ask before continuing.
+- Do not run speculative terminal commands or broad test suites unless asked—run only the targeted command or unit test for the changed component.
