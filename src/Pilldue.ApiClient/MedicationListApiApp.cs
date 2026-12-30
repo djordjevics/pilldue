@@ -36,10 +36,10 @@ public sealed class MedicationListApiApp : IPilldueApp
         _api.ListMedicationsAsync(_accessToken, cancellationToken);
 
     public Task<Medication> AddMedicationAsync(Medication medication, CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<Medication>();
 
     public Task<Medication> UpdateMedicationAsync(Medication medication, CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<Medication>();
 
     public Task RemoveMedicationAsync(Guid medicationId, CancellationToken cancellationToken = default) =>
         NotImplementedYet();
@@ -47,17 +47,17 @@ public sealed class MedicationListApiApp : IPilldueApp
     public Task<IReadOnlyList<StockCoverageResult>> GetStockCoverageAsync(
         DateOnly asOfDate,
         CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<IReadOnlyList<StockCoverageResult>>();
 
     public Task<IReadOnlyList<StockCoverageResult>> ListShortBeforeNextRefillAsync(
         DateOnly asOfDate,
         CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<IReadOnlyList<StockCoverageResult>>();
 
     public Task<IReadOnlyList<ExtraPackagesNeeded>> ListNeedExtraForSecondRefillAsync(
         DateOnly asOfDate,
         CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<IReadOnlyList<ExtraPackagesNeeded>>();
 
     public Task RefillAsync(Guid medicationId, int packageCount, DateOnly date, CancellationToken cancellationToken = default) =>
         NotImplementedYet();
@@ -69,11 +69,14 @@ public sealed class MedicationListApiApp : IPilldueApp
         NotImplementedYet();
 
     public Task<IReadOnlyList<MissedDoseEvent>> ListMissedDosesAsync(CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<IReadOnlyList<MissedDoseEvent>>();
 
     public Task<CalendarView> GetCalendarAsync(DateOnly asOfDate, CancellationToken cancellationToken = default) =>
-        NotImplementedYet();
+        NotImplementedYet<CalendarView>();
 
     private static Task NotImplementedYet() =>
         Task.FromException(new PilldueApiException("Api.Error.NotImplementedYet"));
+
+    private static Task<T> NotImplementedYet<T>() =>
+        Task.FromException<T>(new PilldueApiException("Api.Error.NotImplementedYet"));
 }
